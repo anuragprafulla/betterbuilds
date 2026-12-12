@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "Notification": [
+      {
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/skills/reach-me/scripts/notification-hook.sh" }
+        ]
+      }
+    ]
+  }
+}

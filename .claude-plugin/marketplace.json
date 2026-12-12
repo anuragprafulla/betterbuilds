@@ -1,0 +1,14 @@
+{
+  "name": "betterbuilds",
+  "owner": {
+    "name": "Prafulla"
+  },
+  "plugins": [
+    {
+      "name": "betterbuilds",
+      "source": "./plugins/betterbuilds",
+      "description": "Research, product soul, state-complete design, human-like walkthroughs, orchestration, phone feedback loop and code-quality reports for app repos."
+    }
+  ],
+  "description": "A reusable agent workflow for building apps."
+}

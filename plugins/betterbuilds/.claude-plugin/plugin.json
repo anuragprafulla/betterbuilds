@@ -1,0 +1,17 @@
+{
+  "name": "betterbuilds",
+  "displayName": "Better Builds",
+  "version": "0.1.0",
+  "description": "A reusable app-building workflow: research, product soul, state-complete design, human-like walkthroughs, orchestration without babysitting, a phone feedback loop, and code-quality reports.",
+  "author": { "name": "Prafulla" },
+  "license": "MIT",
+  "keywords": ["workflow", "product", "design", "ios", "verification"],
+  "userConfig": {
+    "ntfy_topic": {
+      "type": "string",
+      "title": "ntfy topic (optional)",
+      "description": "A private ntfy.sh topic for phone pushes when a local session needs you. Leave empty to rely on Claude's own push (Remote Control) and project threads.",
+      "sensitive": true
+    }
+  }
+}
