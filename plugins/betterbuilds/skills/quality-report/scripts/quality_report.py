@@ -5,6 +5,8 @@ Usage: quality_report.py [--base origin/main] [--run-checks] [--repo .]
 Config (optional): .betterbuilds/quality.env with
   GENERATED=glob,glob        paths that are generated (counted apart)
   CHECKS=name=cmd;name=cmd   commands to run with --run-checks (e.g. "go test=make test-go;lint=make lint")
+  CHECKS_DARWIN=... / CHECKS_LINUX=...   extra checks that only run on that platform (e.g. Xcode tests)
+  A command that exits 127 (tool not installed) is reported as skipped, not failed.
 """
 import argparse, fnmatch, os, re, subprocess, sys, time
 
@@ -99,14 +101,18 @@ def main():
     commits = sh(["git", "log", "--format=%h %s", f"{base}..HEAD"], repo).splitlines()
 
     checks = []
-    if a.run_checks and cfg.get("CHECKS"):
-        for item in cfg["CHECKS"].split(";"):
+    plat = {"darwin": "DARWIN", "linux": "LINUX"}.get(sys.platform, sys.platform.upper())
+    specs = ";".join(v for v in (cfg.get("CHECKS", ""), cfg.get("CHECKS_" + plat, "")) if v)
+    if a.run_checks and specs:
+        for item in specs.split(";"):
             if "=" not in item: continue
             name, cmd = item.split("=", 1)
             t = time.time()
             r = subprocess.run(cmd, cwd=repo, shell=True, capture_output=True, text=True)
             tail = (r.stdout + r.stderr).strip().splitlines()[-3:]
-            checks.append((name.strip(), r.returncode == 0, time.time() - t, tail))
+            state = "pass" if r.returncode == 0 else ("skipped" if r.returncode == 127 else "FAIL")
+            checks.append((name.strip(), state, time.time() - t, tail))
+        others = [k for k in cfg if k.startswith("CHECKS_") and k != "CHECKS_" + plat]
 
     out = []
     out.append("## Quality report")
@@ -126,9 +132,11 @@ def main():
     if code_add + cats["code"][2] > 800: flags.append(f"Big change ({code_add + cats['code'][2]} code lines): hard to review in one go.")
     if checks:
         out.append("\n| Check | Result | Time |\n|---|---|---:|")
-        for name, ok, dt, tail in checks:
-            out.append(f"| {name} | {'pass' if ok else 'FAIL'} | {dt:.0f}s |")
-            if not ok: flags.append(f"`{name}` failed: " + " / ".join(tail))
+        for name, state, dt, tail in checks:
+            out.append(f"| {name} | {state if state != 'skipped' else 'skipped: tool not installed'} | {dt:.0f}s |")
+            if state == "FAIL": flags.append(f"`{name}` failed: " + " / ".join(tail))
+        for k in others:
+            out.append(f"| {cfg[k].split('=')[0]} … | not run here: needs {k[7:].title()} | |")
     if findings:
         out.append("\n**Patterns added** (look, don't panic: some are fine):")
         for label, items in findings.items():

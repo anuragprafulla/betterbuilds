@@ -1,8 +1,11 @@
 ## Workflow (betterbuilds)
-- Product intent lives in `docs/product/SOUL.md`; it is not a spec. Before building anything that touches an intent, write the intent → mechanism note (see the `soul` skill) and pick the **softest mechanism that satisfies the intent**. Never turn a soft intent into a hard rule without asking.
-- Every screen change covers its rows in `docs/product/states/<screen>.md` (empty, first run, heavy, partial, error, XL, dark) with fixtures and snapshots. A design is not done until the first-run state is designed.
-- Creative asks (mascot, name, visual direction, copy voice) go through the `diverge` skill: brief, clichés to avoid, several distinct directions, then a pick.
-- "Done" means a `walkthrough` ran as a person would (new user and returning user at least), not just tests.
-- Don't wait on me. If a choice is reversible, decide, log it in `docs/product/DECISIONS.md` and keep going. If it isn't (production, data loss, money, messages to others, soul changes), reach me with the `reach-me` skill and work on something else meanwhile.
-- Every PR body ends with the `quality-report` output.
-- When a build is ready for me to try, use `ship-to-phone` and tell me exactly what to try.
+Definition of done for any change (a PR isn't ready until all of it is true):
+1. **Gate passed**: `python3 <betterbuilds plugin>/scripts/gate.py run` says PASSED, and its `PR-QUALITY.md` is in the PR under `## Quality`. It asks for an independent review (quality-reviewer agent), a soul check (soul-keeper agent), a walkthrough when API or UI changed (API pass always; UI pass on a Mac), a states note when UI changed, and the local checks in `.betterbuilds/quality.env`. Where the plugin's hook runs, `git push` is refused until it passes.
+2. **Intent before mechanism**: product intent lives in `docs/product/SOUL.md`, not in specs. Before building anything that touches an intent, write the intent → mechanism note and pick the softest mechanism that satisfies it. Never make a soft intent a hard rule without asking.
+3. **Every state**: screens cover their rows in `docs/product/states/<screen>.md` (first run, empty, heavy, partial, error, XL, dark) with fixtures and snapshots.
+4. **PR body** has `## Try on phone` (2–4 numbered things to try and what to see) and `## Not done` (what couldn't be verified here).
+
+Working without me:
+- Reversible choice: decide, log it in `docs/product/DECISIONS.md`, keep going. Irreversible or soul-level (production, data loss, money, messages to others, an intent's firmness): ask with your default (reach-me), then work on something else.
+- Big work: one issue per slice, one branch and PR per issue (orchestrate). Creative asks go through `diverge`.
+- Merged work reaches my phone through shipd on the Mac; the `## Try on phone` section is what I'm told to try.

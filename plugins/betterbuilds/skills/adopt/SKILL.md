@@ -6,18 +6,31 @@ argument-hint: repo path (default the current repo)
 
 # Adopt betterbuilds in a repo
 
-1. Run the scaffold (never overwrites existing files):
+## Get the plugin everywhere (once per person)
+Where Claude runs decides what loads:
+- **Terminal / Mac / Remote Control:** `/plugin marketplace add anuragprafulla/betterbuilds` then
+  `/plugin install betterbuilds@betterbuilds`. Hooks (the push gate) and repo permission rules apply here.
+- **Cloud sessions, scheduled tasks and Claude project threads:** they do **not** read a repo's
+  `extraKnownMarketplaces`, and project threads also skip repo hooks and permission rules. Turn the plugin on for
+  the claude.ai account instead (claude.ai/customize/plugins, upload the plugin or add the marketplace there);
+  synced plugins load in cloud sessions and threads. Because hooks may not run there, the gate is also the written
+  definition of done in CLAUDE.md, and the `review-pr` cloud task re-checks every PR.
+
+## Scaffold the repo
+1. Run (never overwrites existing files):
    ```sh
    python3 "${CLAUDE_PLUGIN_ROOT}/skills/adopt/scripts/adopt.py" . [--ios]
    ```
-   It adds `docs/product/{SOUL,RESEARCH,DECISIONS}.md`, `docs/product/states/_TEMPLATE.md`,
-   `.betterbuilds/quality.env` (and `ship.env` for iOS), the `## Workflow (betterbuilds)` section in CLAUDE.md,
-   and `.claude/settings.json` entries that enable this plugin and obra/superpowers for everyone who opens the repo.
-2. **Fill the config from the repo**: `CHECKS` in quality.env from the Makefile or package scripts (test, lint,
-   typecheck, codegen drift); `ship.env` from the Xcode project (project, scheme, bundle id).
-3. **Draft the soul** with the `soul` skill from the repo's plan, briefs, ADRs and README. Mark it as a draft for
-   the person, list every intent you inferred and its firmness, and flag any existing rule in code or ADRs that
-   looks harder than its intent.
-4. **Seed one state matrix** for the most-used screen with the `state-matrix` skill, so the pattern is visible.
-5. Keep CLAUDE.md lean: the workflow section points at skills; don't copy skill text into it.
-6. Open a PR titled "Adopt the betterbuilds workflow" with the quality report.
+   Adds `docs/product/{SOUL,RESEARCH,DECISIONS}.md`, `docs/product/states/_TEMPLATE.md`, `.betterbuilds/`
+   (`quality.env`, `walkthrough.md`, `ship.env` for iOS), git-ignores `.betterbuilds/gate/`, adds the workflow
+   section to CLAUDE.md, and in `.claude/settings.json` enables the plugins and pre-approves read/test commands
+   (fewer permission stops in terminal sessions) while denying force-pushes and pushes to main.
+2. **Fill the config from the repo**: `CHECKS` / `CHECKS_DARWIN`, `UI_GLOBS`, `API_GLOBS`, `GENERATED` in
+   quality.env; how to start the stack and make a fresh user in walkthrough.md (write a small script if it takes
+   more than two commands, and run it once to prove it); `ship.env` from the Xcode project.
+3. **Draft the soul** with the `soul` skill from the repo's plan, briefs and ADRs. Mark it a draft, list inferred
+   intents and their firmness, and run the soul-keeper over the code for rules harder than their intent.
+4. **Seed one state matrix** for the most-used screen, and run one API walkthrough as a new user. Whatever it finds
+   is the first issue for autopilot.
+5. **Autopilot** (`autopilot` skill): labels, cloud tasks, shipd on the Mac. Ask the person first.
+6. Open a PR "Adopt the betterbuilds workflow".

@@ -16,6 +16,10 @@ done
 
 ROOT=$(git rev-parse --show-toplevel)
 cd "$ROOT"
+if [[ -n "$REF" ]]; then
+  git fetch --quiet origin "$REF" && git switch --quiet --detach FETCH_HEAD
+  git submodule update --init --quiet 2>/dev/null || true
+fi
 ENV_FILE="$ROOT/.betterbuilds/ship.env"
 [[ -f "$ENV_FILE" ]] || { echo "missing $ENV_FILE (copy ship.env.example)" >&2; exit 2; }
 # shellcheck disable=SC1090
@@ -24,31 +28,11 @@ source "$ENV_FILE"
 CONFIGURATION=${CONFIGURATION:-Debug}
 DEVICE=${DEVICE_ARG:-${DEVICE:-}}
 
-if [[ -n "$REF" ]]; then
-  git fetch --quiet origin "$REF" && git switch --quiet --detach FETCH_HEAD
-fi
 
 # Pick the device: a given UDID/name, else the first paired iPhone that is available.
 DEV_JSON=$(mktemp); trap 'rm -f "$DEV_JSON"' EXIT
 xcrun devicectl list devices --json-output "$DEV_JSON" >/dev/null 2>&1 || true
-UDID=$(python3 - "$DEV_JSON" "$DEVICE" <<'PY'
-import json, sys
-path, want = sys.argv[1], sys.argv[2]
-try:
-    devices = json.load(open(path))["result"]["devices"]
-except Exception:
-    devices = []
-for d in devices:
-    hw, props, conn = d.get("hardwareProperties", {}), d.get("deviceProperties", {}), d.get("connectionProperties", {})
-    if hw.get("platform") != "iOS" or conn.get("pairingState") != "paired":
-        continue
-    if conn.get("tunnelState") == "unavailable":
-        continue
-    ids = {hw.get("udid"), d.get("identifier"), props.get("name")}
-    if not want or want in ids:
-        print(hw.get("udid") or d.get("identifier")); break
-PY
-)
+UDID=$(python3 "$(dirname "$0")/devices.py" "$DEV_JSON" "$DEVICE")
 if [[ -z "$UDID" ]]; then
   echo "NO_DEVICE: no paired, reachable iPhone${DEVICE:+ matching '$DEVICE'}. Unlock it and join the same Wi-Fi, or plug it in."
   exit 3

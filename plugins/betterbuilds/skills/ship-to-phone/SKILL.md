@@ -1,43 +1,36 @@
 ---
 name: ship-to-phone
-description: Get a build onto the person's iPhone without babysitting - merge the approved PR, build the app from main, install it on their paired iPhone over Wi-Fi or cable with xcrun devicectl, launch it, and message them exactly what to try. Use when work is ready for the person to try, when they say "ship it", "put it on my phone", "install the latest", or after a PR they approved merges.
-argument-hint: PR number or branch (default main)
+description: Get builds onto the person's iPhone without anyone driving it - install shipd on their Mac once (every merge to main is built, installed over Wi-Fi or cable with xcrun devicectl, and announced with what to try), or install a branch on demand. Use when work is ready for the person to try, when they say "put it on my phone" or "install the latest", or when setting up a repo's phone loop.
+argument-hint: "setup owner/repo | branch to install now"
 ---
 
 # Ship to phone
 
-The loop the person used to drive by hand: merge → build → install → "try this". This skill does all of it and
-ends with a short message telling them what to try.
+Installing on an iPhone needs the Mac it's paired with. Cloud sessions can't do it; the Mac does it on its own.
 
-## Where it runs
-Installing on a phone needs the **Mac** the phone is paired with. If this session runs in the cloud, start a
-Remote Control session on the Mac (in a Claude project thread: `start_remote_control` with the repo folder and
-these instructions) and let it run the script. Locally, run it directly.
+## Normal path: shipd (no one involved after setup)
+After the person merges a PR (one tap in GitHub mobile), **shipd** on their Mac notices main moved within
+3 minutes, builds it, installs it, launches it, comments "On your phone now… Try: …" on the merged PR using the
+PR's `## Try on phone` section, and pushes the same to their phone. If the phone is locked or away it retries every
+run and tells them once. A failed build is reported on the PR once.
 
-## One-time setup (per Mac and phone)
-1. Pair once with a cable: Xcode → Window → Devices and Simulators → select the iPhone → tick
-   **Connect via network**. Developer Mode on the phone must be on. After that it installs over Wi-Fi when both
-   are on the same network.
-2. In the app repo, copy `${CLAUDE_PLUGIN_ROOT}/skills/ship-to-phone/scripts/ship.env.example` to
-   `.betterbuilds/ship.env` and fill in the project, scheme and bundle id. `DEVICE` may be left empty to use
-   the first paired iPhone.
+So: **every PR an agent opens must have a `## Try on phone` section** (2–4 numbered actions, each with what they
+should see). That's the message the person gets.
 
-## Steps
-1. **Merge.** Only a PR the person approved: their "ship it" in words, an approval on GitHub, or a standing rule
-   in CLAUDE.md. If CI is unavailable (e.g. billing), run the repo's checks locally first and say so in the PR.
-   Squash-merge, then `git switch main && git pull`.
-2. **Build and install:**
-   ```sh
-   "${CLAUDE_PLUGIN_ROOT}/skills/ship-to-phone/scripts/install-ios.sh"            # main
-   "${CLAUDE_PLUGIN_ROOT}/skills/ship-to-phone/scripts/install-ios.sh" --ref <branch>   # try a branch before merging
-   ```
-   It builds for the device, installs with `xcrun devicectl device install app`, launches the app and prints
-   `INSTALLED <bundle id> <version> on <device>`. If the phone isn't reachable it prints `NO_DEVICE`: tell the
-   person to unlock the phone and be on the same Wi-Fi (or plug it in), then retry once when they say so.
-3. **Tell them what to try** (via `reach-me`, it goes to their phone): what changed in one line, then 2–4
-   numbered things to try, each a concrete action and what they should see, then "reply with anything that
-   feels off, a screenshot helps". Their reply is handled by the `feedback` skill.
+### Setup (once, on the Mac, needs the person's go)
+1. Pair the phone once by cable: Xcode → Window → Devices and Simulators → the iPhone → **Connect via network**.
+   Developer Mode on. Signing: the Mac's Xcode is signed in to the team in the project.
+2. In the repo, `.betterbuilds/ship.env` (project, scheme, bundle id, configuration). Use a configuration whose API
+   the phone can reach (not localhost).
+3. `"${CLAUDE_PLUGIN_ROOT}/skills/ship-to-phone/scripts/install-shipd.sh" owner/repo` (needs `gh auth login`).
+   Optional pushes: set `BETTERBUILDS_NTFY_TOPIC` (ntfy app) or `SHIPD_IMESSAGE_TO` in `~/.betterbuilds/shipd.env`.
+4. From a cloud thread, run these through a Remote Control session on the Mac (`start_remote_control`).
 
-## When away from the Mac
-For builds that must reach the phone with no Mac awake, use TestFlight (archive, export, upload with an App
-Store Connect API key) from CI or the Mac on a schedule. The script covers the local path only.
+## On demand: a branch before merging
+`"${CLAUDE_PLUGIN_ROOT}/skills/ship-to-phone/scripts/install-ios.sh" --ref <branch>` on the Mac. Prints
+`INSTALLED …`, `NO_DEVICE` (unlock the phone / same Wi-Fi), or `BUILD_FAILED`.
+
+## What's tested and what isn't
+- Device selection (`devices.py`) has unit tests against devicectl's JSON shape; shipd's retry/announce/idempotence
+  was run end to end with stand-ins for Xcode, devicectl and GitHub.
+- Not yet run on a real Mac + iPhone. The first real run is the test: check `~/.betterbuilds/shipd/shipd.log`.

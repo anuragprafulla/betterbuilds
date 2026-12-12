@@ -6,39 +6,32 @@ argument-hint: base ref (default origin/main), or "weekly"
 
 # Quality report
 
-The person shouldn't have to read every line to know whether the work is sound. Each PR carries three things:
-facts from a script, a short narrative, and an independent review.
+The person shouldn't have to read every line to know whether the work is sound. Each PR carries a `## Quality`
+section produced by the **gate**, which also refuses `git push` until it passes (a PreToolUse hook).
 
-## 1. Facts (script)
+## Run the gate
 ```sh
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/quality-report/scripts/quality_report.py" --base origin/main --run-checks
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" run
 ```
-- `--run-checks` runs the commands in `.betterbuilds/quality.env` (`CHECKS=go test=make test-go;lint=make lint`).
-  Use it whenever CI can't be trusted (e.g. GitHub Actions blocked by billing): checks then run locally and the
-  report says so.
-- `GENERATED=` lists extra generated-file globs so they don't inflate the numbers.
+It lists what's missing, in order: an independent review (the `quality-reviewer` agent, grade A or B, first line
+`Reviewed-at: <sha>`), a soul check (`soul-keeper`), a walkthrough when API or UI files changed, a states note when
+UI files changed, and the local checks from `.betterbuilds/quality.env` (`CHECKS`, plus `CHECKS_DARWIN` on the
+Mac). Save each agent's answer where it says, fix must-fix items, run it again. When it passes it writes
+`PR-QUALITY.md`: paste it under `## Quality`.
 
-## 2. How it was built (you write this, ≤ 12 lines)
-- **What and why**: the outcome, the soul intent (I#) it serves, the problem (P#).
-- **Approach**: the main design choice and the alternative you rejected.
-- **Decisions made without you**: link the DECISIONS.md rows.
-- **Look here first**: the 1–3 files or functions a reviewer should read, and why.
-- **Verified by**: tests added, state-matrix rows covered, walkthrough personas (link the report).
-- **Risks / follow-ups**: what could break, what's deliberately left.
+## Why the review leads, not the numbers
+The facts table (lines by area, tests per code line, risky patterns, edited migrations, check results) is useful,
+but it can't see what's *missing*. Run on LifeOS PR #14 it said "Flags: none", while the reviewer agent, run blind
+on the same diff, found the shipped bug (a handler still requiring a field the PR made optional) plus four more.
+So the grade and must-fix list come first; the facts support them.
 
-## 3. Independent review
-Launch the `quality-reviewer` agent on the diff (fresh context, not anchored on your reasoning). It checks the
-repo's CLAUDE.md rules, correctness, tests that test behaviour, the soul checklist, and simplicity, and returns a
-grade (A–D) with findings. Fix anything at "must fix" before asking for review; list the rest.
+## Add a short "how it was built" (≤ 8 lines) above it
+What and why (intent I#, problem P#); the main choice and the rejected alternative; decisions made without the
+person (DECISIONS links); where a reviewer should look first; what couldn't be verified here.
 
-## Put it in the PR
-Append under `## Quality` in the PR body: grade, the script output, the narrative, the reviewer's findings.
-Keep it skimmable: the person should get the gist from the first three lines.
-
-## Weekly health ("weekly")
-Run the script with `--base` set to the commit from 7 days ago on main, and summarise: shipped PRs, test ratio,
-flags trend, repeated review findings, and one suggestion to add to CLAUDE.md so the next week avoids the most
-common issue. Send it with `reach-me` only if something needs attention.
+## Weekly health
+The nightly autopilot task posts it on Mondays. By hand: run `quality_report.py --base <main 7 days ago>` and
+summarise what shipped, repeated review findings, and one line to add to CLAUDE.md.
 
 ## Pairs well with
-- Claude Code's built-in `/code-review` and `/simplify`, and `superpowers:requesting-code-review`.
+Claude Code's `/code-review` and `/simplify`; `superpowers:requesting-code-review`.

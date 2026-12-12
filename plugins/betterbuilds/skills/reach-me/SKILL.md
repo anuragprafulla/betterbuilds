@@ -16,11 +16,12 @@ Not for progress updates or things they can read later.
 ## Channel (first that applies)
 1. **In a Claude project thread** (the `mcp__hearthbot__*` tools exist): a decision card for choices
    (`request_decision`, with the recommended option), otherwise `post_message`. The project app notifies their phone.
-2. **Claude Code with Remote Control connected**: the `PushNotification` tool (under 200 characters).
-3. **ntfy fallback** (works anywhere with network, including scripts and CI):
-   `"${CLAUDE_PLUGIN_ROOT}/skills/reach-me/scripts/notify.sh" "<title>" "<message>" [url]`
-   The topic comes from the plugin's `ntfy_topic` setting or `BETTERBUILDS_NTFY_TOPIC`. The person installs the
-   ntfy app and subscribes to that topic once. Use a long random topic name: ntfy topics are public by name.
+2. **In a cloud task working on GitHub** (autopilot): comment on the issue or PR, @-mention the owner, and request
+   review or add `agent:needs-you`. GitHub mobile pushes mentions and review requests; nothing else needs setup.
+3. **Claude Code with Remote Control connected**: the `PushNotification` tool (under 200 characters).
+4. **ntfy** (scripts, the Mac's shipd, local sessions): `"${CLAUDE_PLUGIN_ROOT}/skills/reach-me/scripts/notify.sh" "<title>" "<message>" [url]`,
+   topic from the plugin's `ntfy_topic` setting or `BETTERBUILDS_NTFY_TOPIC`. Use a long random topic: ntfy topics
+   are public by name. Cloud environments may not allow ntfy.sh on their network.
 
 The plugin also installs a `Notification` hook that forwards "Claude needs your permission / is waiting" events
 to ntfy when a topic is set, so an unattended local session never sits silently.

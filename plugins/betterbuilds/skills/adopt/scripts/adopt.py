@@ -9,6 +9,16 @@ PLUGIN = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path
 T = os.path.join(PLUGIN, "templates")
 MARKETPLACE = {"betterbuilds": {"source": {"source": "github", "repo": "anuragprafulla/betterbuilds"}}}
 PLUGINS = {"betterbuilds@betterbuilds": True, "superpowers@claude-plugins-official": True}
+# Commands that only read or test. Pre-approving them removes most permission stops without allowing anything
+# that changes the world outside the working copy. Pushes stay guarded by the gate hook.
+ALLOW = ["Bash(git status*)", "Bash(git diff*)", "Bash(git log*)", "Bash(git show*)", "Bash(git branch*)",
+         "Bash(git switch*)", "Bash(git add*)", "Bash(git commit*)", "Bash(git fetch*)", "Bash(git stash*)",
+         "Bash(make test*)", "Bash(make lint*)", "Bash(make gen*)", "Bash(make build*)",
+         "Bash(go test*)", "Bash(go vet*)", "Bash(go build*)", "Bash(golangci-lint*)",
+         "Bash(swift test*)", "Bash(swift build*)", "Bash(xcodebuild*)", "Bash(xcrun simctl*)",
+         "Bash(pnpm test*)", "Bash(pnpm lint*)", "Bash(pnpm typecheck*)", "Bash(pnpm build*)", "Bash(pnpm check*)",
+         "Bash(python3 *gate.py*)", "Bash(python3 *quality_report.py*)", "Bash(curl -s*localhost*)"]
+DENY = ["Bash(git push --force*)", "Bash(git push -f*)", "Bash(git push origin main*)", "Bash(git push origin master*)"]
 
 
 def put(src, dst, made):
@@ -32,23 +42,29 @@ def main():
     q = os.path.join(root, ".betterbuilds/quality.env")
     if not os.path.exists(q):
         os.makedirs(os.path.dirname(q), exist_ok=True)
-        open(q, "w").write("# Checks the quality report runs locally (name=command;...)\nCHECKS=\n# Extra generated-file globs\nGENERATED=\n")
+        open(q, "w").write("# Checks the gate runs locally (name=command;...); CHECKS_DARWIN / CHECKS_LINUX run only there\nCHECKS=\nCHECKS_DARWIN=\n"
+                           "# Extra generated-file globs\nGENERATED=\n# Changes here need a states note (UI) and a walkthrough (UI or API)\nUI_GLOBS=\nAPI_GLOBS=\n")
         made.append(q)
+    put(os.path.join(T, "walkthrough.md"), os.path.join(root, ".betterbuilds/walkthrough.md"), made)
     if ios:
         put(os.path.join(PLUGIN, "skills/ship-to-phone/scripts/ship.env.example"), os.path.join(root, ".betterbuilds/ship.env"), made)
     gi = os.path.join(root, ".gitignore")
     lines = open(gi).read().splitlines() if os.path.exists(gi) else []
-    if ".betterbuilds/DerivedData/" not in lines:
-        open(gi, "a").write(("\n" if lines and lines[-1] else "") + ".betterbuilds/DerivedData/\n")
-        made.append(gi + " (+DerivedData)")
+    add = [x for x in (".betterbuilds/DerivedData/", ".betterbuilds/gate/") if x not in lines]
+    if add:
+        open(gi, "a").write(("\n" if lines and lines[-1] else "") + "\n".join(add) + "\n")
+        made.append(gi + " (+" + ", ".join(add) + ")")
 
     s = os.path.join(root, ".claude/settings.json")
     data = json.load(open(s)) if os.path.exists(s) else {}
     data.setdefault("extraKnownMarketplaces", {}).update(MARKETPLACE)
     data.setdefault("enabledPlugins", {}).update(PLUGINS)
+    perms = data.setdefault("permissions", {})
+    perms["allow"] = sorted(set(perms.get("allow", [])) | set(ALLOW))
+    perms["deny"] = sorted(set(perms.get("deny", [])) | set(DENY))
     os.makedirs(os.path.dirname(s), exist_ok=True)
     json.dump(data, open(s, "w"), indent=2); open(s, "a").write("\n")
-    made.append(s + " (plugins)")
+    made.append(s + " (plugins, permissions)")
 
     cm = os.path.join(root, "CLAUDE.md")
     text = open(cm).read() if os.path.exists(cm) else ""
