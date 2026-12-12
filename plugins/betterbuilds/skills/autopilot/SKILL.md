@@ -33,5 +33,5 @@ Creating scheduled tasks acts on the person's account and runs on their usage, s
 - Cloud tasks can't reach your Mac or phone: no simulator, no device. They do the API walkthrough; the UI pass
   happens on the Mac (Remote Control session or by shipd's build + your try).
 - Cloud scheduled tasks are a research preview with hourly caps (see the Claude Code docs, "scheduled tasks").
-- Phone builds talk to whatever API the app's build configuration points at. If backend deploys are blocked
-  (e.g. GitHub Actions billing), backend changes won't reach the phone until a deploy runs.
+- Phone builds talk to whatever API the app's build configuration points at. Backend changes reach the phone
+  only once that API is deployed; check whether a merge deploys there automatically (in LifeOS, dev is manual).
