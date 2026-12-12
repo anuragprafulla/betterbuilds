@@ -10,14 +10,17 @@ and no "blocked by #N" line pointing at an open issue.
    likely reading, log it in DECISIONS.md, and say so in the PR. If it needs a soul change or an irreversible step,
    comment the question on the issue with your recommended default, @-mention the repo owner, label it
    `agent:needs-you`, remove `agent:working`, and stop.
-3. Build it on a `claude/` branch, following the repo's workflow (intent → mechanism note, state matrix rows, tests).
+3. If the issue is labelled `correction`, or it or the owner's review says an agent misread what they meant, use
+   the `correction` skill: the fix commit gets a `Corrects: #N` trailer and the branch must amend SOUL.md and add a
+   MISREADS.md entry (the gate checks). Then continue.
+4. Build it on a `claude/` branch, following the repo's workflow (intent → mechanism note, state matrix rows, tests).
    Keep the PR small; if the issue is big, build the first slice and open follow-up issues labelled `agent` with
    "blocked by #N" lines for the rest.
-4. Verify with the betterbuilds gate: `python3 <plugin>/scripts/gate.py run`. It tells you what's missing: the
+5. Verify with the betterbuilds gate: `python3 <plugin>/scripts/gate.py run`. It tells you what's missing: the
    quality-reviewer and soul-keeper agents (save their answers where it says), the walkthrough API pass, the states
    note, local checks. Fix must-fix findings and re-run until it passes. `git push` is blocked until it does.
-5. Open the PR: title in plain words; body = what changed and why (link the issue with "Closes #N"),
+6. Open the PR: title in plain words; body = what changed and why (link the issue with "Closes #N"),
    `## Try on phone` with 2–4 numbered things to try and what they should see, `## Not done` (anything you couldn't
    verify here, e.g. a UI pass that needs a Mac), then the gate's PR-QUALITY.md under `## Quality`.
    Request review from the repo owner (that pushes to their phone through GitHub).
-6. Label the issue `agent:review`, remove `agent:working`. Finish with a two-line summary.
+7. Label the issue `agent:review`, remove `agent:working`. Finish with a two-line summary.

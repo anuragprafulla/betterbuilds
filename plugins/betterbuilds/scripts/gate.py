@@ -10,6 +10,9 @@ Artifacts the agent writes into .betterbuilds/gate/<branch>/ (git-ignored):
   soul.md         output of the soul-keeper agent
   walkthrough.md  walkthrough report (required when API or UI files changed)
   states.md       one line per touched screen: which states doc covers it, or why none is needed (UI changes)
+  correction.md   required when the branch is a correction (correction-pending.md from the prompt hook, or a
+                  `Corrects:` commit trailer): the quote, the misread, the soul amendment; SOUL.md or MISREADS.md
+                  must change too. First line 'Not a correction: <why>' dismisses a false alarm.
 Config: .betterbuilds/quality.env (CHECKS, GENERATED, UI_GLOBS, API_GLOBS).
 """
 import fnmatch, os, re, subprocess, sys, time
@@ -75,6 +78,24 @@ def status(root):
     return os.path.exists(p) and open(p).read().strip() == git("rev-parse", "HEAD")
 
 
+def correction_check(d, base, files, missing, notes):
+    pending = os.path.exists(os.path.join(d, "correction-pending.md"))
+    trailer = bool(base) and bool(re.search(r"^Corrects:", git("log", "--format=%B", f"{base}..HEAD"), re.M))
+    cpath = os.path.join(d, "correction.md")
+    if not (pending or trailer or os.path.exists(cpath)):
+        return
+    text = open(cpath).read() if os.path.exists(cpath) else ""
+    if re.match(r"\s*Not a correction:", text):
+        notes.append("Marked as a possible correction; dismissed: " + text.strip().splitlines()[0])
+        return
+    soul = [f for f in files if f in ("docs/product/SOUL.md", "docs/product/MISREADS.md")]
+    why = "a `Corrects:` commit trailer" if trailer else ("the person's message" if pending else "correction.md")
+    if not soul:
+        missing.append(f"Correction (from {why}): fixing the instance isn't enough. Use the correction skill: amend docs/product/SOUL.md (Does NOT require / Layers with / a principle) and add an entry to docs/product/MISREADS.md in this branch.")
+    if not text.strip():
+        missing.append(f"Correction: write {cpath} with the person's words, the misread, the soul amendment and the MISREADS entry (or first line 'Not a correction: <why>').")
+
+
 def run(root):
     cfg = env(root)
     base = base_ref()
@@ -84,6 +105,7 @@ def run(root):
     missing, notes = [], []
     if git("status", "--porcelain", "--untracked-files=no"):
         missing.append("Commit your changes first; the gate checks committed work.")
+    correction_check(d, base, files, missing, notes)
     if not code:
         notes.append("No hand-written code changed: only docs/config/generated files. Gate passes.")
     else:
@@ -126,7 +148,7 @@ def run(root):
         checks_out = r.stdout + "\n_No CHECKS configured in .betterbuilds/quality.env, so nothing was run._"
 
     out = [f"## Quality\n_Gate run {time.strftime('%Y-%m-%d %H:%M')} on `{git('rev-parse', '--short', 'HEAD')}`: " + ("**passed**_" if not missing else "**not passed**_")]
-    for name, title in (("review.md", "Review"), ("soul.md", "Soul check"), ("walkthrough.md", "Walkthrough"), ("states.md", "States")):
+    for name, title in (("review.md", "Review"), ("soul.md", "Soul check"), ("walkthrough.md", "Walkthrough"), ("states.md", "States"), ("correction.md", "Correction")):
         p = os.path.join(d, name)
         if os.path.exists(p):
             text = open(p).read().strip()

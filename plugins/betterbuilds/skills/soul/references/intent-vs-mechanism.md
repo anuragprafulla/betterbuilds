@@ -19,4 +19,5 @@ Pattern: people state intents in the language of rules ("block", "never", "every
 3. Does it forbid anything on the intent's "Does NOT require" or "Layers with" lists?
 4. Does copy or UI contradict a principle or the voice?
 5. Did the change add implementation detail into SOUL.md, or soul into an ADR without citing the intent?
-6. Verdict: OK / soften (say how) / needs the person (it changes the soul).
+6. Run each `docs/product/MISREADS.md` entry's Check against the diff; a repeat cites its M#.
+7. Verdict: OK / soften (say how) / needs the person (it changes the soul).

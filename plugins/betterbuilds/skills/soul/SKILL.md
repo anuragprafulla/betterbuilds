@@ -37,5 +37,8 @@ chosen one forbids. If the only workable mechanism is harder than the intent's f
 
 Load `references/intent-vs-mechanism.md` for more worked examples and the review checklist the `soul-keeper` agent uses.
 
+## When the person corrects a reading
+Use the `correction` skill. A correction always ends in a SOUL.md amendment and a `MISREADS.md` entry, not just a fix.
+
 ## Pairs well with
 - GitHub Spec Kit's `/constitution` idea (a project's non-negotiables written once and checked against plans). The soul is the product-side twin: Spec Kit's constitution holds engineering rules, the soul holds what the person should feel.

@@ -21,7 +21,7 @@ Where Claude runs decides what loads:
    ```sh
    python3 "${CLAUDE_PLUGIN_ROOT}/skills/adopt/scripts/adopt.py" . [--ios]
    ```
-   Adds `docs/product/{SOUL,RESEARCH,DECISIONS}.md`, `docs/product/states/_TEMPLATE.md`, `.betterbuilds/`
+   Adds `docs/product/{SOUL,MISREADS,RESEARCH,DECISIONS}.md`, `docs/product/states/_TEMPLATE.md`, `.betterbuilds/`
    (`quality.env`, `walkthrough.md`, `ship.env` for iOS), git-ignores `.betterbuilds/gate/`, adds the workflow
    section to CLAUDE.md, and enables the plugins in `.claude/settings.json`. It writes
    `.betterbuilds/suggested-permissions.json` (read/test commands pre-approved, force-pushes and pushes to main

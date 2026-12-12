@@ -15,8 +15,9 @@ you can't tell what they mean at all.
    - **bug** — it doesn't do what it should.
    - **flow** — it works, but getting there is confusing, slow or surprising.
    - **state** — a data state looked wrong (empty, heavy, partial). Add the missing row to the state matrix.
-   - **soul** — the app enforces or says something that contradicts what they meant. Route through the `soul`
-     skill: is SOUL.md wrong (propose an edit) or did the build misread it (fix the mechanism)?
+   - **soul** — the app enforces or says something that contradicts what they meant. Always route through the
+     `correction` skill: it fixes the instance and, in the same PR, amends SOUL.md and adds a MISREADS.md entry
+     so the same reading can't come back elsewhere. Add a `Corrects:` trailer to the fix commit.
    - **idea** — a new want. Log it in the backlog; don't build it unasked.
 3. **Track** each item where the repo tracks work: a GitHub issue (use the repo's own bug skill if it has one,
    e.g. `/report-bug`), or a line in the current `docs/work/<slug>/PLAN.md`. Attach their screenshot.

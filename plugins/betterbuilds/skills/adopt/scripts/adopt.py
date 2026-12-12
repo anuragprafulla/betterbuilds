@@ -34,7 +34,7 @@ def main():
         sys.exit(__doc__)
     root = os.path.abspath(sys.argv[1]); ios = "--ios" in sys.argv
     made = []
-    for name in ("SOUL.md", "RESEARCH.md", "DECISIONS.md"):
+    for name in ("SOUL.md", "MISREADS.md", "RESEARCH.md", "DECISIONS.md"):
         put(os.path.join(T, name), os.path.join(root, "docs/product", name), made)
     put(os.path.join(T, "STATES.md"), os.path.join(root, "docs/product/states/_TEMPLATE.md"), made)
     put(os.path.join(T, "FEATURE.md"), os.path.join(root, "docs/product/_FEATURE_TEMPLATE.md"), made)

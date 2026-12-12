@@ -25,7 +25,7 @@ a Mac agent that puts each merge on the phone. It was then tested on LifeOS; the
 | # | Problem | Mechanism | Status |
 |---|---|---|---|
 | 1 | Research | `research` skill: problems before solutions, evidence, alternatives, uniqueness verdict, kill criteria | Written; not yet run on a real idea |
-| 2 | Soul vs implementation | `SOUL.md` intents with **firmness** and **"does NOT require"**; `soul-keeper` agent required by the gate | **Proven**: run blind on LifeOS PR #5, it flagged the family-time hard block and 4 other intent issues |
+| 2 | Soul vs implementation | `SOUL.md` intents with **firmness** and **"does NOT require"**; `soul-keeper` agent required by the gate. **Every correction becomes a rule**: the `correction` skill fixes the instance and, in the same PR, amends SOUL.md and adds a `MISREADS.md` entry whose check the soul-keeper runs on every later diff; the gate won't pass a correction branch without it | **Proven**: run blind on LifeOS PR #5, it flagged the family-time hard block and 4 other intent issues |
 | 3a | Designs break on empty / new-user states | `state-matrix` + the gate's states rule + **new-user API walkthrough** (gate and nightly) | **Proven**: found 2 new-user bugs in LifeOS (Fill 422, `goals: null`), fixed in PR #17 |
 | 3b | Derivative creative work | `diverge` skill: banned clichés, axes, three distinct directions | Written; not yet run |
 | 4 | Verification is only functional | Walkthrough **API pass** (runs anywhere) + **UI pass** (Mac), personas, heuristics; required by the gate | API pass **proven** (above). UI pass needs a Mac and hasn't run yet |
@@ -86,7 +86,7 @@ plugins/betterbuilds/
   scripts/        gate.py (definition of done), push-guard.sh (PreToolUse hook on git push)
   hooks/          push gate + Notification → phone
   routines/       cloud task prompts: build-from-issue, nightly, review-pr
-  skills/         research soul state-matrix diverge walkthrough orchestrate autopilot
+  skills/         research soul correction state-matrix diverge walkthrough orchestrate autopilot
                   ship-to-phone (install-ios, shipd, devices.py + tests) feedback quality-report reach-me adopt
   agents/         soul-keeper ux-walker quality-reviewer
   templates/      SOUL RESEARCH STATES DECISIONS FEATURE walkthrough CLAUDE-section
