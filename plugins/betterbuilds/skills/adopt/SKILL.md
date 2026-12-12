@@ -23,8 +23,10 @@ Where Claude runs decides what loads:
    ```
    Adds `docs/product/{SOUL,RESEARCH,DECISIONS}.md`, `docs/product/states/_TEMPLATE.md`, `.betterbuilds/`
    (`quality.env`, `walkthrough.md`, `ship.env` for iOS), git-ignores `.betterbuilds/gate/`, adds the workflow
-   section to CLAUDE.md, and in `.claude/settings.json` enables the plugins and pre-approves read/test commands
-   (fewer permission stops in terminal sessions) while denying force-pushes and pushes to main.
+   section to CLAUDE.md, and enables the plugins in `.claude/settings.json`. It writes
+   `.betterbuilds/suggested-permissions.json` (read/test commands pre-approved, force-pushes and pushes to main
+   denied) for the person to review and copy into their settings: fewer permission stops is their decision, so
+   agents never edit permission rules themselves.
 2. **Fill the config from the repo**: `CHECKS` / `CHECKS_DARWIN`, `UI_GLOBS`, `API_GLOBS`, `GENERATED` in
    quality.env; how to start the stack and make a fresh user in walkthrough.md (write a small script if it takes
    more than two commands, and run it once to prove it); `ship.env` from the Xcode project.

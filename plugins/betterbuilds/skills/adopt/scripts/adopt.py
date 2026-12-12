@@ -59,12 +59,14 @@ def main():
     data = json.load(open(s)) if os.path.exists(s) else {}
     data.setdefault("extraKnownMarketplaces", {}).update(MARKETPLACE)
     data.setdefault("enabledPlugins", {}).update(PLUGINS)
-    perms = data.setdefault("permissions", {})
-    perms["allow"] = sorted(set(perms.get("allow", [])) | set(ALLOW))
-    perms["deny"] = sorted(set(perms.get("deny", [])) | set(DENY))
+    # Permission rules are the person's call: suggest them in a file, never write them into settings.
+    sp = os.path.join(root, ".betterbuilds/suggested-permissions.json")
+    if not os.path.exists(sp):
+        json.dump({"permissions": {"allow": ALLOW, "deny": DENY}}, open(sp, "w"), indent=2)
+        made.append(sp + " (for the person to review and copy into .claude/settings.json)")
     os.makedirs(os.path.dirname(s), exist_ok=True)
     json.dump(data, open(s, "w"), indent=2); open(s, "a").write("\n")
-    made.append(s + " (plugins, permissions)")
+    made.append(s + " (plugins)")
 
     cm = os.path.join(root, "CLAUDE.md")
     text = open(cm).read() if os.path.exists(cm) else ""
