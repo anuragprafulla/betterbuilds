@@ -40,10 +40,9 @@ a Mac agent that puts each merge on the phone. It was then tested on LifeOS; the
   back it up.
 - **The phone loop needs your Mac awake** and the phone on the same Wi-Fi (or plugged in). Cloud agents can't run
   the simulator or reach the phone.
-- **Backend changes reach the phone only after a dev deploy.** The phone build talks to the dev API. CI and deploys
-  now run on the self-hosted Mac runner (since 12 Dec 2026), but a merge to main deploys only to prod (and only with
-  `PROD_AUTO_DEPLOY` plus approval); dev is a manual "Run workflow". So a merged backend fix isn't on the phone
-  until someone runs the dev deploy. Next step: have shipd or the deploy workflow push merges to dev.
+- **Backend changes reach the phone only after a dev deploy.** The phone build talks to the dev API. In LifeOS,
+  CI and deploys run on the self-hosted Mac runner and every backend merge to main now deploys to dev (lifeos#21);
+  the single runner means a deploy can wait behind other jobs for a while.
 - **Subagent reviews cost tokens.** Each gate run makes about two reviewer calls. On a docs-only change the gate
   skips them.
 
