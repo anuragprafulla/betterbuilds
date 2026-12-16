@@ -1,7 +1,7 @@
 {
   "name": "betterbuilds",
   "displayName": "Better Builds",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "A reusable app-building workflow that runs without babysitting: a push gate (independent review, soul check, walkthrough, local checks), cloud tasks that build labelled issues and walk the app nightly, a Mac agent that installs every merge on the iPhone, plus research, product soul, state-complete design and creative divergence.",
   "author": {
     "name": "Prafulla"

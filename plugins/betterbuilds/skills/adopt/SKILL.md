@@ -28,7 +28,7 @@ Where Claude runs decides what loads:
    denied) for the person to review and copy into their settings: fewer permission stops is their decision, so
    agents never edit permission rules themselves.
 2. **Fill the config from the repo**: `CHECKS` / `CHECKS_DARWIN`, `UI_GLOBS`, `API_GLOBS`, `GENERATED` in
-   quality.env; how to start the stack and make a fresh user in walkthrough.md (write a small script if it takes
+   quality.env, and `BASE` when PRs merge into a branch other than main (e.g. `BASE=origin/develop`); how to start the stack and make a fresh user in walkthrough.md (write a small script if it takes
    more than two commands, and run it once to prove it); `ship.env` from the Xcode project.
 3. **Draft the soul** with the `soul` skill from the repo's plan, briefs and ADRs. Mark it a draft, list inferred
    intents and their firmness, and run the soul-keeper over the code for rules harder than their intent.

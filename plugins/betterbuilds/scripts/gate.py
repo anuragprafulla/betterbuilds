@@ -46,8 +46,15 @@ def hit(path, gl):
     return any(fnmatch.fnmatch(path, g) for g in gl)
 
 
-def base_ref():
-    for ref in ("origin/main", "origin/master", "main", "master"):
+def base_refs(cfg):
+    """The branch work merges into, most specific first: BB_BASE in the
+    environment, then BASE in quality.env, then the usual defaults."""
+    named = [r for r in (os.environ.get("BB_BASE", ""), cfg.get("BASE", "")) if r]
+    return named + ["origin/main", "origin/master", "main", "master"]
+
+
+def base_ref(cfg):
+    for ref in base_refs(cfg):
         b = git("merge-base", ref, "HEAD")
         if b:
             return b
@@ -98,7 +105,7 @@ def correction_check(d, base, files, missing, notes):
 
 def run(root):
     cfg = env(root)
-    base = base_ref()
+    base = base_ref(cfg)
     files = changed(base) if base else []
     code = needs_gate(files, cfg)
     d = gate_dir(root)
