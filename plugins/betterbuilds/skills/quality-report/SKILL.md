@@ -1,7 +1,7 @@
 ---
 name: quality-report
 description: Make code quality visible to someone who doesn't read every diff - a short report on each PR (what changed where, tests per line of code, generated vs hand-written, risky patterns, skipped tests, edited migrations, checks run locally) plus a plain-language "how it was built" note and a review by a fresh agent against the repo's own rules. Use before opening or updating any PR, when asked "is this done right", "how's the code quality", or for a weekly health summary.
-argument-hint: base ref (default origin/main), or "weekly"
+argument-hint: base ref (default BASE in .betterbuilds/quality.env, else origin/main), or "weekly"
 ---
 
 # Quality report

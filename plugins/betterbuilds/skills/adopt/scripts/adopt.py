@@ -42,7 +42,8 @@ def main():
     q = os.path.join(root, ".betterbuilds/quality.env")
     if not os.path.exists(q):
         os.makedirs(os.path.dirname(q), exist_ok=True)
-        open(q, "w").write("# Checks the gate runs locally (name=command;...); CHECKS_DARWIN / CHECKS_LINUX run only there\nCHECKS=\nCHECKS_DARWIN=\n"
+        open(q, "w").write("# The branch PRs merge into; the gate and the quality report diff against it (default origin/main)\n# BASE=origin/main\n"
+                           "# Checks the gate runs locally (name=command;...); CHECKS_DARWIN / CHECKS_LINUX run only there\nCHECKS=\nCHECKS_DARWIN=\n"
                            "# Extra generated-file globs\nGENERATED=\n# Changes here need a states note (UI) and a walkthrough (UI or API)\nUI_GLOBS=\nAPI_GLOBS=\n")
         made.append(q)
     put(os.path.join(T, "walkthrough.md"), os.path.join(root, ".betterbuilds/walkthrough.md"), made)

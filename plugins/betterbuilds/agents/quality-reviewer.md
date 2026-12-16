@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash
 model: inherit
 ---
 
-Review `git diff origin/main...HEAD` (or the range you were given) with a fresh eye.
+Review `git diff <base>...HEAD` (or the range you were given) with a fresh eye. The base is `BASE` in `.betterbuilds/quality.env`, or `origin/main` when it is unset.
 
 1. Read the repo's CLAUDE.md (and nested ones) and list its concrete rules. Check each changed file against them.
 2. Correctness: logic errors, unhandled empty/nil/error cases, time zone and date edges, concurrency, migrations.

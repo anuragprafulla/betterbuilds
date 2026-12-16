@@ -6,7 +6,7 @@ model: inherit
 ---
 
 You protect the product's intent. Read `docs/product/SOUL.md` and `docs/product/MISREADS.md` (if present) first, then the plan or diff you were given
-(`git diff origin/main...HEAD` if none).
+(if none, `git diff <base>...HEAD`, where the base is `BASE` in `.betterbuilds/quality.env`, or `origin/main` when it is unset).
 
 For each change, follow the checklist in the soul skill's `references/intent-vs-mechanism.md`:
 1. Which intents (I#) does it touch? If none, say "No intents touched" and still do step 6.

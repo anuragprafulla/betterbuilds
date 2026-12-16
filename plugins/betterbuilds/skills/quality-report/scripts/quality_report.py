@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Code-quality facts for a branch, as Markdown.
 
-Usage: quality_report.py [--base origin/main] [--run-checks] [--repo .]
+Usage: quality_report.py [--base REF] [--run-checks] [--repo .]  (REF defaults to BB_BASE, else BASE in .betterbuilds/quality.env, else origin/main)
 Config (optional): .betterbuilds/quality.env with
   GENERATED=glob,glob        paths that are generated (counted apart)
   CHECKS=name=cmd;name=cmd   commands to run with --run-checks (e.g. "go test=make test-go;lint=make lint")
@@ -54,12 +54,13 @@ def load_env(repo):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default="origin/main")
+    ap.add_argument("--base", help="the branch work merges into (default: BB_BASE, else BASE in quality.env, else origin/main)")
     ap.add_argument("--repo", default=".")
     ap.add_argument("--run-checks", action="store_true")
     a = ap.parse_args()
     repo = sh(["git", "rev-parse", "--show-toplevel"], a.repo).strip()
     cfg = load_env(repo)
+    a.base = a.base or os.environ.get("BB_BASE") or cfg.get("BASE") or "origin/main"
     generated = DEFAULT_GENERATED + [g for g in cfg.get("GENERATED", "").split(",") if g]
     base = sh(["git", "merge-base", a.base, "HEAD"], repo).strip()
 
